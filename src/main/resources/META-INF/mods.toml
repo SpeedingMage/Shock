@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[43,)"
+license="MIT"
+
+[[mods]]
+modId="shock"
+version="${file.jarVersion}"
+displayName="Shock"
+authors="OpenAI"
+description='''
+Elytra impacts create speed-scaled explosions.
+'''
+
+[[dependencies.shock]]
+modId="forge"
+mandatory=true
+versionRange="[43,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.shock]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.19.2,1.20)"
+ordering="NONE"
+side="BOTH"
