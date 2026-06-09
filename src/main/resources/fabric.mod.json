@@ -1,0 +1,25 @@
+{
+    "schemaVersion": 1,
+    "id": "shock",
+    "version": "${version}",
+    "name": "Shock",
+    "description": "Elytra impacts create speed-scaled explosions.",
+    "authors": [
+        "OpenAI"
+    ],
+    "contact": {},
+    "license": "MIT",
+    "icon": "assets/shock/icon.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "com.example.shock.Shock"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=0.16",
+        "minecraft": "~1.21.11",
+        "java": ">=21",
+        "fabric-api": "*"
+    }
+}

@@ -1,50 +1,101 @@
 package com.example.shock;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public final class ShockConfig {
-    public static final ForgeConfigSpec SPEC;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("shock.json");
 
-    public static final ForgeConfigSpec.DoubleValue NO_BOOST_MAX_SPEED;
-    public static final ForgeConfigSpec.DoubleValue FIREWORK_SPEED;
-    public static final ForgeConfigSpec.DoubleValue FIREWORK_EXPLOSION_POWER;
-    public static final ForgeConfigSpec.DoubleValue RIPTIDE_SPEED;
-    public static final ForgeConfigSpec.DoubleValue RIPTIDE_EXPLOSION_POWER;
-    public static final ForgeConfigSpec.DoubleValue MAX_EXPLOSION_POWER;
-    public static final ForgeConfigSpec.IntValue COOLDOWN_TICKS;
-    public static final ForgeConfigSpec.BooleanValue BREAK_BLOCKS;
+    // ---------- config fields ----------
+    public double noBoostMaxSpeed = 1.10;
+    public double fireworkSpeed = 1.75;
+    public double fireworkExplosionPower = 40.0;
+    public double riptideSpeed = 3.20;
+    public double riptideExplosionPower = 160.0;
+    public double maxExplosionPower = 240.0;
+    public int cooldownTicks = 20;
+    public boolean breakBlocks = true;
+    public double explosionRadiusMultiplier = 1.3;
 
-    static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+    // ---------- singleton ----------
+    private static ShockConfig instance = new ShockConfig();
 
-        builder.push("elytra_impact");
-        NO_BOOST_MAX_SPEED = builder
-                .comment("Speeds at or below this value do not trigger impact explosions. Set above normal elytra gliding speed.")
-                .defineInRange("noBoostMaxSpeed", 1.10D, 0.0D, 20.0D);
-        FIREWORK_SPEED = builder
-                .comment("Calibration speed for a typical firework-boosted elytra impact.")
-                .defineInRange("fireworkSpeed", 1.75D, 0.0D, 20.0D);
-        FIREWORK_EXPLOSION_POWER = builder
-                .comment("Explosion power at fireworkSpeed. The default is tuned to break roughly a 5-block radius through stone.")
-                .defineInRange("fireworkExplosionPower", 40.0D, 0.0D, 500.0D);
-        RIPTIDE_SPEED = builder
-                .comment("Calibration speed for a fast riptide-plus-elytra impact.")
-                .defineInRange("riptideSpeed", 3.20D, 0.0D, 20.0D);
-        RIPTIDE_EXPLOSION_POWER = builder
-                .comment("Explosion power at riptideSpeed. The default is tuned to break roughly a 20-block radius through stone.")
-                .defineInRange("riptideExplosionPower", 160.0D, 0.0D, 500.0D);
-        MAX_EXPLOSION_POWER = builder
-                .comment("Maximum explosion power after speed scaling.")
-                .defineInRange("maxExplosionPower", 180.0D, 0.0D, 500.0D);
-        COOLDOWN_TICKS = builder
-                .comment("Per-player cooldown between impact explosions.")
-                .defineInRange("cooldownTicks", 20, 0, 20 * 60);
-        BREAK_BLOCKS = builder
-                .comment("Whether impact explosions break blocks. Disable for damage-only shockwaves.")
-                .define("breakBlocks", true);
-        builder.pop();
+    public static ShockConfig get() {
+        return instance;
+    }
 
-        SPEC = builder.build();
+    // ---------- load / save ----------
+    public static void load() {
+        if (Files.exists(CONFIG_PATH)) {
+            try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+                instance = GSON.fromJson(reader, ShockConfig.class);
+                if (instance == null) {
+                    instance = new ShockConfig();
+                }
+                Shock.LOGGER.info("Loaded shock config from {}", CONFIG_PATH);
+            } catch (Exception e) {
+                Shock.LOGGER.error("Failed to load shock config, using defaults", e);
+                instance = new ShockConfig();
+            }
+        } else {
+            instance = new ShockConfig();
+            save();
+        }
+    }
+
+    public static void save() {
+        try {
+            Files.createDirectories(CONFIG_PATH.getParent());
+            try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
+                GSON.toJson(instance, writer);
+            }
+        } catch (Exception e) {
+            Shock.LOGGER.error("Failed to save shock config", e);
+        }
+    }
+
+    // ---------- convenience getters ----------
+    public static double noBoostMaxSpeed() {
+        return get().noBoostMaxSpeed;
+    }
+
+    public static double fireworkSpeed() {
+        return get().fireworkSpeed;
+    }
+
+    public static double fireworkExplosionPower() {
+        return get().fireworkExplosionPower;
+    }
+
+    public static double riptideSpeed() {
+        return get().riptideSpeed;
+    }
+
+    public static double riptideExplosionPower() {
+        return get().riptideExplosionPower;
+    }
+
+    public static double maxExplosionPower() {
+        return get().maxExplosionPower;
+    }
+
+    public static int cooldownTicks() {
+        return get().cooldownTicks;
+    }
+
+    public static boolean breakBlocks() {
+        return get().breakBlocks;
+    }
+
+    public static double explosionRadiusMultiplier() {
+        return get().explosionRadiusMultiplier;
     }
 
     private ShockConfig() {

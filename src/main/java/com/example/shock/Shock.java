@@ -1,19 +1,19 @@
 package com.example.shock;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import org.slf4j.Logger;
 
-@Mod(Shock.MOD_ID)
-public class Shock {
+public class Shock implements ModInitializer {
     public static final String MOD_ID = "shock";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public Shock() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ShockConfig.SPEC);
-        MinecraftForge.EVENT_BUS.register(new ShockEventHandler());
+    @Override
+    public void onInitialize() {
+        ShockConfig.load();
+        ShockEventHandler handler = new ShockEventHandler();
+        ServerTickEvents.END_SERVER_TICK.register(handler::onServerTick);
+        LOGGER.info("Shock mod initialized — elytra impacts go boom!");
     }
 }
